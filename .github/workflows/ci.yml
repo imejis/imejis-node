@@ -1,0 +1,36 @@
+# Generated from the imejis monorepo (integrations/sdk-node/mirror). Edit it there.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['18', '20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Smoke test the build
+        run: |
+          node -e "const { Imejis } = require('./dist/index.cjs'); new Imejis({ apiKey: 'k' }); console.log('cjs ok', Imejis.VERSION)"
+          node --input-type=module -e "import { Imejis } from '$PWD/dist/index.js'; new Imejis({ apiKey: 'k' }); console.log('esm ok')"

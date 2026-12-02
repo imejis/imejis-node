@@ -1,0 +1,53 @@
+# Generated from the imejis monorepo (integrations/sdk-node/mirror). Edit it there.
+#
+# Publishes `imejis` to npm with a provenance statement when a version tag
+# (for example 0.1.0) is pushed.
+#
+# npm auth, one of:
+#   A. Trusted publishing (once the package exists on npm): on npmjs.com,
+#      package settings > Trusted Publisher > GitHub Actions, with this repo
+#      and workflow `publish.yml`. Leave NPM_TOKEN unset.
+#   B. A granular npm token in the repo secret NPM_TOKEN. Needed for the very
+#      first publish, before the package exists on npm.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Node 24 ships npm 11, which trusted publishing needs (11.5.1+).
+          node-version: '24'
+          cache: npm
+      - name: Use npm 11.5.1 or newer (trusted publishing)
+        run: npm install -g npm@^11.5.1 && npm --version
+      - run: npm ci
+      - name: Check the tag matches the version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${version}" >&2
+            exit 1
+          fi
+          grep -q "VERSION = '${version}'" src/version.ts || { echo "src/version.ts is not ${version}" >&2; exit 1; }
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Publish with provenance
+        run: |
+          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          npm publish --access public --provenance
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -1,0 +1,69 @@
+{
+  "name": "imejis",
+  "version": "0.1.0",
+  "description": "Official imejis SDK for Node.js and TypeScript: list designs, read their editable fields and render images (bytes, public URLs, signed URLs, every size at once).",
+  "license": "MIT",
+  "homepage": "https://imejis.io",
+  "author": {
+    "name": "imejis",
+    "email": "support@imejis.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imejis/imejis-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/imejis/imejis-node/issues"
+  },
+  "keywords": [
+    "imejis",
+    "image generation",
+    "image api",
+    "og image",
+    "render",
+    "sdk"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "tsup": "8.5.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
