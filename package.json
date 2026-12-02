@@ -1,6 +1,6 @@
 {
   "name": "imejis",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official imejis SDK for Node.js and TypeScript: list designs, read their editable fields and render images (bytes, public URLs, signed URLs, every size at once).",
   "license": "MIT",
   "homepage": "https://imejis.io",

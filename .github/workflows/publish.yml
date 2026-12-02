@@ -1,14 +1,11 @@
 # Generated from the imejis monorepo (integrations/sdk-node/mirror). Edit it there.
 #
 # Publishes `imejis` to npm with a provenance statement when a version tag
-# (for example 0.1.0) is pushed.
+# (for example 0.1.1) is pushed.
 #
-# npm auth, one of:
-#   A. Trusted publishing (once the package exists on npm): on npmjs.com,
-#      package settings > Trusted Publisher > GitHub Actions, with this repo
-#      and workflow `publish.yml`. Leave NPM_TOKEN unset.
-#   B. A granular npm token in the repo secret NPM_TOKEN. Needed for the very
-#      first publish, before the package exists on npm.
+# npm auth is trusted publishing (OIDC) only: npmjs.com, package `imejis` >
+# Settings > Trusted Publisher > GitHub Actions, repo imejis/imejis-node,
+# workflow `publish.yml`. No token is stored in this repo.
 
 name: Publish
 
@@ -45,9 +42,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Publish with provenance
-        run: |
-          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
-          npm publish --access public --provenance
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish with provenance (trusted publishing)
+        run: npm publish --access public --provenance

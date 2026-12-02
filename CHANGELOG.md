@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Released through npm trusted publishing (OIDC) from imejis/imejis-node, with provenance. No API changes.
+
 ## 0.1.0
 
 First release.
